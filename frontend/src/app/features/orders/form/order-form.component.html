@@ -1,0 +1,283 @@
+<div class="p-6 border-b bg-blue-50 rounded-t-lg">
+  <div class="flex items-center">
+    <mat-icon class="!text-blue-600 mr-4 text-3xl">{{
+      isEditMode ? "edit" : "add_box"
+    }}</mat-icon>
+    <h1 mat-dialog-title class="!text-3xl !font-bold !text-blue-800 !mb-0">
+      {{ isEditMode ? "Editar Pedido" : "Adicionar Novo Pedido" }}
+    </h1>
+  </div>
+</div>
+
+<div mat-dialog-content class="p-8 bg-white rounded-b-lg">
+  <form [formGroup]="orderForm" class="space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="flex items-center gap-3 w-full">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Comprador</mat-label>
+          <mat-select
+            formControlName="buyer"
+            [compareWith]="compareFn"
+            (closed)="onSelectClose()"
+          >
+            <mat-option *ngFor="let buyer of buyers$ | async" [value]="buyer">
+              {{ buyer.name }}
+            </mat-option>
+            <mat-option disabled class="text-center" *ngIf="buyerLoading">
+              <mat-spinner diameter="24"></mat-spinner>
+            </mat-option>
+            <mat-option *ngIf="hasMoreBuyers && !buyerLoading">
+              <button mat-button type="button" (click)="loadMoreBuyers()">
+                Carregar mais...
+              </button>
+            </mat-option>
+          </mat-select>
+          <mat-error
+            *ngIf="
+              orderForm.get('buyer')?.invalid &&
+              (orderForm.get('buyer')?.dirty || orderForm.get('buyer')?.touched)
+            "
+          >
+            {{ getErrorMessage(orderForm.get("buyer")) }}
+          </mat-error>
+        </mat-form-field>
+        <button
+          mat-icon-button
+          type="button"
+          (click)="createNewBuyer()"
+          matTooltip="Adicionar Novo Comprador"
+        >
+          <mat-icon class="text-gray-500 hover:text-blue-600"
+            >person_add</mat-icon
+          >
+        </button>
+      </div>
+
+      <div class="flex items-end gap-3 w-full">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Fornecedor</mat-label>
+          <mat-select
+            formControlName="supplier"
+            [compareWith]="compareFn"
+            (closed)="onSelectClose()"
+          >
+            <mat-option
+              *ngFor="let supplier of suppliers$ | async"
+              [value]="supplier"
+            >
+              {{ supplier.name }}
+            </mat-option>
+            <mat-option disabled class="text-center" *ngIf="supplierLoading">
+              <mat-spinner diameter="24"></mat-spinner>
+            </mat-option>
+            <mat-option *ngIf="hasMoreSuppliers && !supplierLoading">
+              <button mat-button type="button" (click)="loadMoreSuppliers()">
+                Carregar mais...
+              </button>
+            </mat-option>
+          </mat-select>
+          <mat-error
+            *ngIf="
+              orderForm.get('supplier')?.invalid &&
+              (orderForm.get('supplier')?.dirty ||
+                orderForm.get('supplier')?.touched)
+            "
+          >
+            {{ getErrorMessage(orderForm.get("supplier")) }}
+          </mat-error>
+        </mat-form-field>
+        <button
+          mat-icon-button
+          type="button"
+          (click)="createNewSupplier()"
+          class="flex-shrink-0 mb-1 text-gray-500 hover:text-blue-600"
+          matTooltip="Adicionar Novo Fornecedor"
+        >
+          <mat-icon>group_add</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-8 border border-gray-200 rounded-lg p-6 bg-gray-50">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-bold text-gray-700">Produtos do Pedido</h2>
+        <div class="flex items-center gap-2">
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="createNewProduct()"
+            matTooltip="Adicionar um novo produto ao catálogo"
+          >
+            <mat-icon class="mr-1">add_box</mat-icon>
+            Novo Produto
+          </button>
+
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            (click)="addProduct()"
+            class="px-6 py-2 rounded-lg"
+          >
+            <mat-icon class="mr-1">add_shopping_cart</mat-icon>
+            Adicionar Produto
+          </button>
+        </div>
+      </div>
+
+      <div formArrayName="products" class="space-y-4">
+        <div
+          *ngFor="let productGroup of productsFormArray.controls; let i = index"
+          [formGroupName]="i"
+          class="border border-gray-300 rounded-lg p-5 bg-white relative"
+        >
+          <button
+            mat-icon-button
+            color="warn"
+            type="button"
+            (click)="removeProduct(i)"
+            class="absolute top-2 right-2 text-red-500 hover:text-red-700 transition duration-200 mb-4"
+            matTooltip="Remover Produto"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <mat-form-field
+              appearance="outline"
+              class="col-span-1 md:col-span-2"
+            >
+              <mat-label>Produto</mat-label>
+              <mat-select
+                formControlName="product"
+                [compareWith]="compareFn"
+                (closed)="loadProductsOnClose()"
+              >
+                <mat-option
+                  *ngFor="let product of products$ | async"
+                  [value]="product"
+                  [disabled]="isProductAlreadyInOrder(productGroup, product)"
+                >
+                  {{ product.name }}
+                </mat-option>
+                <mat-option disabled class="text-center" *ngIf="productLoading">
+                  <mat-spinner diameter="24"></mat-spinner>
+                </mat-option>
+                <mat-option *ngIf="hasMoreProducts && !productLoading">
+                  <button mat-button type="button" (click)="loadMoreProducts()">
+                    Carregar mais...
+                  </button>
+                </mat-option>
+              </mat-select>
+              <mat-error
+                *ngIf="
+                  productGroup.get('product')?.invalid &&
+                  (productGroup.get('product')?.dirty ||
+                    productGroup.get('product')?.touched)
+                "
+              >
+                {{ getErrorMessage(productGroup.get("product")) }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Quantidade</mat-label>
+              <input
+                matInput
+                formControlName="quantity"
+                type="number"
+                min="1"
+                required
+                class="rounded-md focus:outline-none transition duration-200 ease-in-out py-2 px-3 text-gray-800 border border-gray-300"
+              />
+              <mat-error
+                *ngIf="
+                  productGroup.get('quantity')?.invalid &&
+                  (productGroup.get('quantity')?.dirty ||
+                    productGroup.get('quantity')?.touched)
+                "
+                class="text-red-600 text-sm mt-1"
+              >
+                {{ getErrorMessage(productGroup.get("quantity")) }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field
+              appearance="outline"
+              class="col-span-1 md:col-span-3"
+            >
+              <mat-label>Valor</mat-label>
+              <input
+                matInput
+                formControlName="price"
+                [currencyMask]="{
+                  prefix: 'R$ ',
+                  thousands: '.',
+                  decimal: ',',
+                  align: 'left',
+                  allowNegative: false,
+                  precision: 2
+                }"
+                readonly
+                class="bg-gray-100 rounded-md py-2 px-3 text-gray-800"
+              />
+              <mat-icon matSuffix class="text-gray-400">attach_money</mat-icon>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="mt-8 flex justify-end items-center p-4 bg-white rounded-lg border border-gray-200"
+      >
+        <span class="text-xl font-semibold text-gray-800 mr-4"
+          >Valor Total:</span
+        >
+        <mat-form-field
+          subscriptSizing="dynamic"
+          appearance="outline"
+          class="!w-auto !m-0"
+        >
+          <input
+            matInput
+            formControlName="totalValue"
+            [currencyMask]="{
+              prefix: 'R$ ',
+              thousands: '.',
+              decimal: ',',
+              align: 'left',
+              allowNegative: false,
+              precision: 2
+            }"
+            readonly
+            class="!text-xl !font-bold !text-green-700 !bg-transparent"
+          />
+        </mat-form-field>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div
+  mat-dialog-actions
+  align="end"
+  class="p-4 bg-gray-50 border-t rounded-b-lg"
+>
+  <button
+    mat-stroked-button
+    type="button"
+    (click)="onCancel()"
+    class="px-6 py-2 rounded-lg hover:bg-gray-200 transition duration-200 ease-in-out"
+  >
+    Cancelar
+  </button>
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="onSave()"
+    [disabled]="orderForm.invalid"
+    class="ml-3 px-6 py-2 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300"
+  >
+    <mat-icon class="mr-1">save</mat-icon>
+    Salvar Pedido
+  </button>
+</div>

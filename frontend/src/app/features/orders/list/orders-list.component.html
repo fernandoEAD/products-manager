@@ -1,0 +1,224 @@
+<main class="p-6 md:p-10 bg-gray-50 min-h-screen">
+  <div class="w-full max-w-7xl mx-auto">
+    <div
+      class="flex flex-col md:flex-row justify-between md:items-center mb-4 gap-4"
+    >
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Pedidos</h1>
+        <p class="text-gray-500 text-sm mt-1">
+          Visualize e gerencie todos os pedidos de compra.
+        </p>
+      </div>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="openOrderForm()"
+        class="!py-3 !px-5 !shadow-lg !transform hover:!scale-105 !transition-transform !duration-300"
+      >
+        <mat-icon>add</mat-icon>
+        Novo Pedido
+      </button>
+    </div>
+
+    <div class="flex justify-end mb-4">
+      <mat-form-field appearance="outline" class="w-full md:w-80">
+        <mat-label>Buscar pedido</mat-label>
+        <input
+          matInput
+          placeholder="Digite para pesquisar..."
+          #input
+          (keyup)="applyFilter($event)"
+          class="text-gray-700"
+        />
+        <mat-icon matSuffix class="text-gray-400">search</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="relative bg-white rounded-lg shadow-sm overflow-hidden">
+      <div
+        *ngIf="isLoadingResults"
+        class="absolute inset-0 bg-white bg-opacity-80 flex items-center justify-center z-10"
+      >
+        <mat-spinner color="primary"></mat-spinner>
+      </div>
+
+      <table
+        mat-table
+        [dataSource]="dataSource"
+        matSort
+        [matSortActive]="'createdAt'"
+        [matSortDirection]="'desc'"
+        class="w-full"
+      >
+        <ng-container matColumnDef="id">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            class="!text-gray-600 !font-semibold bg-gray-50 py-3.5 px-6"
+          >
+            Nº Pedido
+          </th>
+          <td mat-cell *matCellDef="let order" class="py-3 px-6 text-gray-700">
+            {{ order.id }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="buyer">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            class="!text-gray-600 !font-semibold bg-gray-50 py-3.5 px-6"
+          >
+            Comprador
+          </th>
+          <td mat-cell *matCellDef="let order" class="py-3 px-6 text-gray-700">
+            {{ order.buyer.name }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="supplier">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            class="!text-gray-600 !font-semibold bg-gray-50 py-3.5 px-6"
+          >
+            Fornecedor
+          </th>
+          <td mat-cell *matCellDef="let order" class="py-3 px-6 text-gray-700">
+            {{ order.supplier.name }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="totalProducts">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            class="!text-gray-600 !font-semibold bg-gray-50 py-3.5 px-6"
+          >
+            Total de Produtos
+          </th>
+          <td mat-cell *matCellDef="let order" class="py-3 px-6 text-gray-700">
+            {{ order.totalProducts }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="totalValue">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            class="!text-gray-600 !font-semibold bg-gray-50 py-3.5 px-6"
+          >
+            Valor Total
+          </th>
+          <td mat-cell *matCellDef="let order" class="py-3 px-6 text-gray-700">
+            {{
+              order.totalValue | currency : "BRL" : "symbol" : "1.2-2" : "pt-BR"
+            }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="active">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            class="text-center !text-gray-600 !font-semibold bg-gray-50 py-3.5 px-6"
+          >
+            Situação
+          </th>
+          <td mat-cell *matCellDef="let order" class="text-center py-3 px-6">
+            <span
+              class="inline-block px-3 py-1 text-xs font-medium rounded-full"
+              [ngClass]="
+                order.active
+                  ? 'bg-green-100 text-green-700'
+                  : 'bg-red-100 text-red-700'
+              "
+            >
+              {{ order.active ? "Ativo" : "Inativo" }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            class="!text-gray-600 !font-semibold bg-gray-50 py-3.5 px-6"
+          >
+            Data de Criação
+          </th>
+          <td mat-cell *matCellDef="let order" class="py-3 px-6 text-gray-700">
+            {{ order.createdAt | date : "dd/MM/yyyy HH:mm" }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            class="text-center !text-gray-600 !font-semibold bg-gray-50 py-3.5 px-6"
+          >
+            Ações
+          </th>
+          <td mat-cell *matCellDef="let order" class="text-center py-3 px-6">
+            <button
+              mat-icon-button
+              color="primary"
+              (click)="openOrderForm(order)"
+              matTooltip="Editar Pedido"
+              [disabled]="order.user.id !== currentUserId"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              [color]="order.active ? 'warn' : 'accent'"
+              (click)="toggleStatus(order)"
+              [matTooltip]="order.active ? 'Inativar Pedido' : 'Ativar Pedido'"
+              [disabled]="order.user.id !== currentUserId"
+            >
+              <mat-icon>{{
+                order.active ? "toggle_off" : "toggle_on"
+              }}</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr
+          mat-header-row
+          *matHeaderRowDef="displayedColumns"
+          class="bg-gray-50"
+        ></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          class="hover:bg-gray-50 transition duration-200 border-b border-gray-200"
+        ></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td
+            class="mat-cell text-center text-gray-500 py-8 px-6"
+            [attr.colspan]="displayedColumns.length"
+          >
+            Nenhum dado encontrado para o filtro atual.
+          </td>
+        </tr>
+      </table>
+
+      <mat-paginator
+        [length]="resultsLength"
+        [pageSize]="10"
+        [pageSizeOptions]="[10, 50, 100]"
+        showFirstLastButtons
+        class="bg-white py-3 px-4 border-t border-gray-200"
+      ></mat-paginator>
+    </div>
+  </div>
+</main>

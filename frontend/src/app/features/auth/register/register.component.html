@@ -1,0 +1,88 @@
+<div class="min-h-screen flex bg-gray-100">
+  <div
+    class="hidden md:flex md:w-1/2 items-center justify-center bg-purple-600 m-2 rounded-2xl"
+  >
+    <div class="text-white text-center">
+      <mat-icon class="transform scale-[4]">person_add</mat-icon>
+      <h2 class="text-3xl font-bold mt-12">Crie sua Conta</h2>
+      <p class="mt-2 max-w-sm">
+        Junte-se a nós e comece a gerenciar seus negócios com a melhor
+        ferramenta.
+      </p>
+    </div>
+  </div>
+
+  <div class="w-full md:w-1/2 flex flex-col justify-center items-center p-8">
+    <div class="w-full max-w-sm">
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">Novo Usuário</h1>
+        <p class="text-gray-500 text-sm mt-2">
+          Preencha os campos para começar
+        </p>
+      </div>
+
+      <form
+        [formGroup]="registerForm"
+        (ngSubmit)="register()"
+        class="w-full flex flex-col gap-2"
+      >
+        <mat-form-field appearance="outline">
+          <mat-label>Nome de Usuário</mat-label>
+          <input
+            matInput
+            formControlName="username"
+            type="text"
+            placeholder="seu_usuario"
+          />
+          <mat-error *ngIf="registerForm.get('username')?.touched">
+            {{ getErrorMessage(registerForm.get("username")) }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>E-mail</mat-label>
+          <input
+            matInput
+            formControlName="email"
+            type="email"
+            placeholder="exemplo@email.com"
+          />
+          <mat-error *ngIf="registerForm.get('email')?.touched">
+            {{ getErrorMessage(registerForm.get("email")) }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Senha</mat-label>
+          <input
+            matInput
+            formControlName="password"
+            type="password"
+            placeholder="••••••••"
+          />
+          <mat-error *ngIf="registerForm.get('password')?.touched">
+            {{ getErrorMessage(registerForm.get("password")) }}
+          </mat-error>
+        </mat-form-field>
+
+        <button
+          type="submit"
+          [disabled]="registerForm.invalid"
+          class="w-full mt-4 bg-purple-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition duration-300 disabled:bg-purple-400"
+        >
+          Cadastrar
+        </button>
+      </form>
+
+      <p class="text-center text-gray-600 mt-6 text-sm">
+        Já tem uma conta?
+        <a
+          routerLink="/login"
+          class="font-medium text-purple-600 hover:text-purple-500"
+        >
+          Faça login
+        </a>
+      </p>
+    </div>
+  </div>
+</div>

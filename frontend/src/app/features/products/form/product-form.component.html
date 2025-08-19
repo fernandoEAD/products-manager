@@ -1,0 +1,58 @@
+<div class="p-6 border-b bg-blue-50">
+  <div class="flex items-center">
+    <mat-icon class="!text-blue-600 mr-3">{{
+      isEditMode ? "edit" : "add_box"
+    }}</mat-icon>
+    <h1 mat-dialog-title class="!text-2xl !font-semibold !text-blue-800 !mb-0">
+      {{ isEditMode ? "Editar Produto" : "Adicionar Novo Produto" }}
+    </h1>
+  </div>
+</div>
+
+<div mat-dialog-content class="p-6 pt-8">
+  <form [formGroup]="productForm">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Nome do Produto</mat-label>
+      <input matInput formControlName="name" required cdkFocusInitial />
+      <mat-icon matSuffix class="text-gray-400">inventory_2</mat-icon>
+      <mat-error *ngIf="productForm.get('name')?.hasError('required')">
+        O nome do produto é obrigatório.
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full mt-4">
+      <mat-label>Valor</mat-label>
+      <input
+        matInput
+        formControlName="price"
+        [currencyMask]="{
+          prefix: 'R$ ',
+          thousands: '.',
+          decimal: ',',
+          align: 'left',
+          allowNegative: false,
+          precision: 2
+        }"
+        required
+      />
+      <mat-icon matSuffix class="text-gray-400">attach_money</mat-icon>
+      <mat-error *ngIf="productForm.get('price')?.hasError('required')">
+        O valor do produto é obrigatório.
+      </mat-error>
+    </mat-form-field>
+  </form>
+</div>
+
+<div mat-dialog-actions align="end" class="p-4 bg-gray-50 border-t">
+  <button mat-stroked-button (click)="onCancel()">Cancelar</button>
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="onSave()"
+    [disabled]="productForm.invalid"
+    class="ml-2"
+  >
+    <mat-icon>save</mat-icon>
+    Salvar
+  </button>
+</div>
