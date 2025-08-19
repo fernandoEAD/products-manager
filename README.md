@@ -56,11 +56,11 @@ Antes de começar, certifique-se de ter o seguinte instalado:
 - [Maven](https://maven.apache.org/install.html)
 
 ### Instalação
-
 1.  **Inicie o sistema**
 
     Isso construirá a imagem Docker do backend, front-end e banco de dados e iniciará os contêineres.
 
+    **Rodar esse comando dentro da pasta raiz do projeto**
     ```bash
     docker compose up -d --build
     ```
